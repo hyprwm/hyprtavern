@@ -94,6 +94,9 @@ namespace Hyprtavern {
         struct {
             // the protocol name, and why the tavern refused it
             Hyprutils::Signal::CSignalT<std::string, eExposeError> exposeFailed;
+
+            // the protocol name. An unsandboxed host app exposed it exclusively, which takes precedence over a sandboxed app's shared registration.
+            Hyprutils::Signal::CSignalT<std::string> protocolWithdrawn;
         } m_events;
     };
 }

@@ -87,7 +87,8 @@ namespace Bus {
         const SObject*                          get(uint32_t id) const;
 
         // atomically adds or replaces a protocol registration. Failures leave the object unchanged.
-        std::expected<void, eRegistryError> exposeProtocol(uint32_t id, eProviderRole role, SProtocol protocol);
+        // an exclusive one withdraws shared registrations of providers that may not register exclusively, returning their objects.
+        std::expected<std::vector<uint32_t>, eRegistryError> exposeProtocol(uint32_t id, eProviderRole role, SProtocol protocol);
 
         // an empty value removes the property.
         std::expected<void, eRegistryError> exposeProperty(uint32_t id, const std::string& name, const std::string& value);

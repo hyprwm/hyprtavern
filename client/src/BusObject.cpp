@@ -20,6 +20,8 @@ CBusObject::CBusObject(SP<CTavern> tavern, SP<CCHpHyprtavernBusObjectV1Object> o
         const auto ERROR = reason > sc<uint32_t>(eExposeError::INVALID_REGISTRATION) ? eExposeError::INVALID_REGISTRATION : sc<eExposeError>(reason);
         m_events.exposeFailed.emit(name, ERROR);
     });
+
+    m_object->setProtocolWithdrawn([this](const char* name) { m_events.protocolWithdrawn.emit(name); });
 }
 
 CBusObject::~CBusObject() {

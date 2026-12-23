@@ -98,6 +98,34 @@ TEST(Registry, ReservesExclusivityForHostAndInternalProviders) {
     EXPECT_TRUE(registry.exposeProtocol(INTERNAL, eProviderRole::NONE, protocol("other_v1", true)));
 }
 
+TEST(Registry, WithdrawsSandboxedSharedRegistrationsForExclusiveOnes) {
+    CRegistry  registry;
+    const auto SQUATTER = addObject(registry, "object", FLATPAK), OTHER = addObject(registry, "object", FLATPAK), PROVIDER = addObject(registry);
+
+    ASSERT_TRUE(registry.exposeProtocol(SQUATTER, eProviderRole::NONE, protocol("example_v1")));
+    ASSERT_TRUE(registry.exposeProtocol(OTHER, eProviderRole::NONE, protocol("example_v1")));
+
+    const auto WITHDRAWN = registry.exposeProtocol(PROVIDER, eProviderRole::NONE, protocol("example_v1", true));
+
+    ASSERT_TRUE(WITHDRAWN);
+    EXPECT_EQ(*WITHDRAWN, (std::vector<uint32_t>{SQUATTER, OTHER}));
+    EXPECT_EQ(registry.get(SQUATTER)->protocol("example_v1"), nullptr);
+    EXPECT_EQ(registry.query({.protocols = {"example_v1"}}, ANYONE), std::vector<uint32_t>{PROVIDER});
+    EXPECT_EQ(registry.exposeProtocol(SQUATTER, eProviderRole::NONE, protocol("example_v1")).error(), eRegistryError::ALREADY_EXPOSED);
+}
+
+TEST(Registry, KeepsHostSharedRegistrationsAgainstExclusiveOnes) {
+    CRegistry  registry;
+    const auto SANDBOXED = addObject(registry, "object", FLATPAK), HOSTED = addObject(registry), PROVIDER = addObject(registry);
+
+    ASSERT_TRUE(registry.exposeProtocol(SANDBOXED, eProviderRole::NONE, protocol("example_v1")));
+    ASSERT_TRUE(registry.exposeProtocol(HOSTED, eProviderRole::NONE, protocol("example_v1")));
+
+    // a failed claim withdraws nothing
+    EXPECT_EQ(registry.exposeProtocol(PROVIDER, eProviderRole::NONE, protocol("example_v1", true)).error(), eRegistryError::ALREADY_EXPOSED);
+    EXPECT_NE(registry.get(SANDBOXED)->protocol("example_v1"), nullptr);
+}
+
 TEST(Registry, ReplacesRegistrationsOnTheSameObject) {
     CRegistry  registry;
     const auto A = addObject(registry), B = addObject(registry);

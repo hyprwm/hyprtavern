@@ -33,8 +33,14 @@ CBusObjectResource::CBusObjectResource(SP<CHpHyprtavernBusObjectV1Object> resour
 
         const auto RET = Bus::registry->exposeProtocol(
             m_id, m_role, {.name = name, .version = version, .requirements = std::move(*permissions), .exclusive = exclusive == HP_HYPRTAVERN_CORE_V1_EXCLUSIVITY_MODE_EXCLUSIVE});
-        if (RET)
+        if (RET) {
+            for (const auto ID : *RET) {
+                if (const auto OTHER = PROTO::core->m_busObjects.find(ID); OTHER != PROTO::core->m_busObjects.end())
+                    OTHER->second->sendProtocolWithdrawn(name);
+            }
+
             return;
+        }
 
         if (RET.error() == Bus::eRegistryError::LIMIT_REACHED) {
             m_resource->error(HP_HYPRTAVERN_CORE_V1_PROTOCOL_ERRORS_LIMIT_EXCEEDED, "too many protocols");
@@ -78,4 +84,8 @@ uint32_t CBusObjectResource::id() const {
 
 void CBusObjectResource::sendNewFd(int fd, const std::string& token, const std::vector<std::string>& scope) {
     m_resource->sendNewFd(fd, token.c_str(), Wire::toCStrings(scope));
+}
+
+void CBusObjectResource::sendProtocolWithdrawn(const std::string& protocol) {
+    m_resource->sendProtocolWithdrawn(protocol.c_str());
 }

@@ -20,6 +20,9 @@ class CBusObjectResource {
     // hands the provider its end of an admitted connection
     void sendNewFd(int fd, const std::string& token, const std::vector<std::string>& scope);
 
+    // an exclusive registration elsewhere took precedence over ours
+    void sendProtocolWithdrawn(const std::string& protocol);
+
   private:
     SP<CHpHyprtavernBusObjectV1Object> m_resource;
     uint32_t                           m_id   = 0;

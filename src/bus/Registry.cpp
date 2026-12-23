@@ -108,27 +108,36 @@ const SObject* CRegistry::get(uint32_t id) const {
     return IT == m_objects.end() ? nullptr : &IT->second;
 }
 
-std::expected<void, eRegistryError> CRegistry::exposeProtocol(uint32_t id, eProviderRole role, SProtocol protocol) {
+std::expected<std::vector<uint32_t>, eRegistryError> CRegistry::exposeProtocol(uint32_t id, eProviderRole role, SProtocol protocol) {
     const auto IT = m_objects.find(id);
     if (IT == m_objects.end() || protocol.name.empty() || protocol.name.size() > MAX_PROTOCOL_NAME_LENGTH || protocol.version == 0)
         return std::unexpected(eRegistryError::INVALID_REGISTRATION);
 
     if (const auto RET = checkInfrastructure(role, protocol); !RET)
-        return RET;
+        return std::unexpected(RET.error());
 
     if (protocol.exclusive && !mayExposeExclusively(IT->second.provider))
         return std::unexpected(eRegistryError::UNAUTHORIZED_PROVIDER);
+
+    std::vector<uint32_t> withdrawn;
 
     if (const auto PROVIDERS = m_providers.find(protocol.name); PROVIDERS != m_providers.end()) {
         for (const auto& [otherID, exclusive] : PROVIDERS->second) {
             if (otherID == id)
                 continue;
 
-            if (exclusive || protocol.exclusive)
+            // an exclusive registration is always the only other one
+            if (exclusive)
                 return std::unexpected(eRegistryError::ALREADY_EXPOSED);
 
-            // an exclusive registration is always the only one, so the first other provider decides
-            break;
+            if (!protocol.exclusive)
+                break;
+
+            // others are withdrawn, so sandboxed apps can't squat on a name with a shared registration either
+            if (mayExposeExclusively(m_objects.at(otherID).provider))
+                return std::unexpected(eRegistryError::ALREADY_EXPOSED);
+
+            withdrawn.emplace_back(otherID);
         }
     }
 
@@ -138,10 +147,15 @@ std::expected<void, eRegistryError> CRegistry::exposeProtocol(uint32_t id, eProv
     if (!protocols.contains(protocol.name) && protocols.size() >= MAX_PROTOCOLS)
         return std::unexpected(eRegistryError::LIMIT_REACHED);
 
+    for (const auto OTHER : withdrawn) {
+        m_objects.at(OTHER).protocols.erase(protocol.name);
+        m_providers[protocol.name].erase(OTHER);
+    }
+
     m_providers[protocol.name][id] = protocol.exclusive;
     protocols.insert_or_assign(protocol.name, std::move(protocol));
 
-    return {};
+    return withdrawn;
 }
 
 std::expected<void, eRegistryError> CRegistry::exposeProperty(uint32_t id, const std::string& name, const std::string& value) {
