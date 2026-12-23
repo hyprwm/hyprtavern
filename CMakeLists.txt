@@ -65,8 +65,12 @@ add_library(hyprtavern_common STATIC ${COMMON_SRCFILES})
 target_include_directories(hyprtavern_common PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(hyprtavern_common PUBLIC PkgConfig::deps)
 
-# linked into the shared client library
-set_target_properties(hyprtavern_common PROPERTIES POSITION_INDEPENDENT_CODE ON)
+# linked into the shared client library, which must not export it
+set_target_properties(
+  hyprtavern_common
+  PROPERTIES POSITION_INDEPENDENT_CODE ON
+             CXX_VISIBILITY_PRESET hidden
+             VISIBILITY_INLINES_HIDDEN ON)
 
 # the tavern, as a library so tests can link it
 file(GLOB_RECURSE SRCFILES CONFIGURE_DEPENDS "src/*.cpp")
