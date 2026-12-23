@@ -48,8 +48,9 @@ std::expected<void, STransactionError> CTransactionState::ask(std::string permis
     if (askType > ASK_TYPE_PERSIST)
         return fail(eTransactionError::INVALID_ARGUMENT, "invalid ask type");
 
-    if (!Security::isPromptablePermission(permission))
-        return fail(eTransactionError::INVALID_PERMISSION, "the permission cannot be prompted for");
+    // unknown core permissions are answered with unavailable instead, they may come from a newer catalog
+    if (!Security::isRequestablePermission(permission) || permission == Security::PERMISSION_UNSANDBOXED)
+        return fail(eTransactionError::INVALID_PERMISSION, "the permission must never be prompted for");
 
     m_request.permission = std::move(permission);
     m_request.persist    = askType == ASK_TYPE_PERSIST;
@@ -59,6 +60,10 @@ std::expected<void, STransactionError> CTransactionState::ask(std::string permis
 
 bool CTransactionState::asked() const {
     return m_asked;
+}
+
+bool CTransactionState::promptable() const {
+    return m_asked && Security::isPromptablePermission(m_request.permission);
 }
 
 const SRequest& CTransactionState::request() const {

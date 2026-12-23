@@ -47,6 +47,9 @@ namespace Prompts {
         bool                                   asked() const;
         const SRequest&                        request() const;
 
+        // whether the frozen request can be shown, it can't for permissions from a newer catalog
+        bool promptable() const;
+
       private:
         SRequest m_request;
         bool     m_hasIdentity = false;

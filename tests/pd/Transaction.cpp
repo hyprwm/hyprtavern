@@ -53,3 +53,17 @@ TEST(Transaction, RejectsUnpromptablePermissions) {
     ASSERT_TRUE(state.setAttestedID("org.example.App", FLATPAK));
     EXPECT_FALSE(state.ask("example.settings", 2));
 }
+
+TEST(Transaction, AcceptsPermissionsFromNewerCatalogs) {
+    CTransactionState state;
+    ASSERT_TRUE(state.setAttestedID("org.example.App", FLATPAK));
+    ASSERT_TRUE(state.ask("core.settings.from_the_future", SESSION));
+
+    EXPECT_TRUE(state.asked());
+    EXPECT_FALSE(state.promptable());
+
+    CTransactionState vendor;
+    ASSERT_TRUE(vendor.setAttestedID("org.example.App", FLATPAK));
+    ASSERT_TRUE(vendor.ask("example.settings", SESSION));
+    EXPECT_TRUE(vendor.promptable());
+}

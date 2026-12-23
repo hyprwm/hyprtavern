@@ -30,6 +30,11 @@ CTransactionResource::CTransactionResource(SP<CHpHyprtavernPermissionAuthenticat
             return;
         }
 
+        if (!m_state.promptable()) {
+            sendResult(HP_HYPRTAVERN_PERMISSION_AUTHENTICATION_V1_RESPONSE_TYPE_UNAVAILABLE);
+            return;
+        }
+
         g_core->enqueue(m_self);
     });
 }
