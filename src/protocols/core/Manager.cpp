@@ -152,8 +152,8 @@ void CCoreManagerResource::onGetQueryObject(uint32_t seq, const std::vector<cons
     if (!ensureReady())
         return;
 
-    if (protocolMode > HP_HYPRTAVERN_CORE_V1_BUS_QUERY_FILTER_MODE_ANY || propertyMode > HP_HYPRTAVERN_CORE_V1_BUS_QUERY_FILTER_MODE_ANY || !Arguments::validArray(protocols) ||
-        !Arguments::validArray(properties)) {
+    if (protocolMode > HP_HYPRTAVERN_CORE_V1_BUS_QUERY_FILTER_MODE_ANY || propertyMode > HP_HYPRTAVERN_CORE_V1_BUS_QUERY_FILTER_MODE_ANY ||
+        !Arguments::validArray(protocols, MAX_QUERY_FILTERS) || !Arguments::validArray(properties, MAX_QUERY_FILTERS)) {
         m_resource->error(HP_HYPRTAVERN_CORE_V1_PROTOCOL_ERRORS_INVALID_ARGUMENT, "invalid query");
         return;
     }

@@ -1,6 +1,8 @@
 #pragma once
 
 #include <string>
+#include <string_view>
+#include <unordered_set>
 #include <vector>
 
 namespace Wire {
@@ -18,5 +20,9 @@ namespace Wire {
         }
 
         return result;
+    }
+
+    inline bool unique(const std::vector<std::string>& strings) {
+        return std::unordered_set<std::string_view>{strings.begin(), strings.end()}.size() == strings.size();
     }
 }

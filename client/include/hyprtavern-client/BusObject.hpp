@@ -26,7 +26,7 @@ namespace Hyprtavern {
         // the max revision to advertise, 0 for the implementation's own
         uint32_t version = 0;
 
-        // needed to connect on this protocol, in addition to the object's requirements
+        // needed to connect on this protocol, in addition to the object's requirements. At most 32 distinct ones.
         std::vector<std::string> requiredPermissions;
 
         // no other object may expose this protocol. Only unsandboxed host apps may do this.
@@ -81,7 +81,7 @@ namespace Hyprtavern {
         // an empty value removes a property. Returns false for invalid or overlong names or values.
         virtual bool setProperty(const std::string& name, const std::string& value) = 0;
 
-        // replaces the permissions needed to discover or connect to this object. Returns false for invalid names.
+        // replaces the permissions needed to discover or connect to this object. Returns false for invalid, duplicate or more than 32 names.
         virtual bool requirePermissions(const std::vector<std::string>& permissions) = 0;
 
         // routed connections: poll fd(), and call dispatch() when it's readable

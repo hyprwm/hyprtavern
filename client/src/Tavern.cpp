@@ -187,7 +187,7 @@ void CTavern::find(const SQuery& query, FindCallback&& done) {
         properties.emplace_back(std::format("{}={}", name, value));
     }
 
-    if (!validStrings(query.protocols) || properties.size() > MAX_ARRAY_ELEMENTS) {
+    if (!validStrings(query.protocols) || query.protocols.size() > MAX_QUERY_FILTERS || properties.size() > MAX_QUERY_FILTERS) {
         done(std::unexpected(eError::INVALID_ARGUMENT));
         return;
     }

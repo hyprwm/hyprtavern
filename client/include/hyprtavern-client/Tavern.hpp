@@ -32,7 +32,7 @@ namespace Hyprtavern {
 
     /*
         Matches objects exposing the given protocols and properties. Empty filters impose no
-        constraint, and only objects visible to this client are returned.
+        constraint, and only objects visible to this client are returned. Each filter takes at most 64 entries.
     */
     struct SQuery {
         std::vector<std::string>                         protocols;
@@ -126,8 +126,8 @@ namespace Hyprtavern {
                                                                                                               std::chrono::milliseconds timeout = DEFAULT_TIMEOUT) = 0;
 
         /*
-            Create an object on the bus for others to discover and connect to. requiredPermissions are
-            needed to discover or connect to it at all, from the start.
+            Create an object on the bus for others to discover and connect to. requiredPermissions, at most
+            32 distinct ones, are needed to discover or connect to it at all, from the start.
 
             Waits for the tavern's verdict, which fails with BUS_FULL if the bus can't host another object.
         */

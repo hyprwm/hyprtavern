@@ -3,6 +3,7 @@
 #include <common/Limits.hpp>
 #include <common/Memory.hpp>
 #include <common/PermissionName.hpp>
+#include <common/Wire.hpp>
 
 #include <algorithm>
 #include <cerrno>
@@ -21,7 +22,8 @@ bool Hyprtavern::validStrings(const std::vector<std::string>& strings) {
 }
 
 bool Hyprtavern::validPermissions(const std::vector<std::string>& permissions) {
-    return permissions.size() <= MAX_ARRAY_ELEMENTS && std::ranges::all_of(permissions, [](const auto& permission) { return Security::isValidPermission(permission); });
+    return permissions.size() <= MAX_REQUIRED_PERMISSIONS && Wire::unique(permissions) &&
+        std::ranges::all_of(permissions, [](const auto& permission) { return Security::isValidPermission(permission); });
 }
 
 SIdentity Hyprtavern::identityFromWire(const char* id, uint32_t kind, uint32_t stable) {
