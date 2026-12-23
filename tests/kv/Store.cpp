@@ -73,6 +73,18 @@ TEST_F(KvStore, PersistsAndDeletes) {
     EXPECT_EQ(info.st_mode & 0777, 0700);
 }
 
+TEST_F(KvStore, PersistsControlCharacters) {
+    const std::string VALUE = "control\x01\x1f\x7f\n\"chars\"";
+
+    {
+        auto store = open();
+        ASSERT_TRUE(store->set("unbounded", "key", VALUE));
+    }
+
+    auto store = open();
+    EXPECT_EQ(store->get("unbounded", "key"), VALUE);
+}
+
 TEST_F(KvStore, RollsBackFailedWrites) {
     auto store = open();
     ASSERT_TRUE(store->set("tavern", "key", "old"));

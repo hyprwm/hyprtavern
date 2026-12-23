@@ -1,6 +1,6 @@
 #include "Store.hpp"
 
-#include <glaze/glaze.hpp>
+#include <common/Json.hpp>
 
 #include <hyprutils/os/FileDescriptor.hpp>
 
@@ -178,7 +178,7 @@ std::expected<void, std::string> CStore::set(const std::string& scope, const std
 }
 
 std::expected<void, std::string> CStore::save() const {
-    const auto JSON = glz::write_json(glz::obj{"version", STORE_VERSION, "scopes", m_scopes});
+    const auto JSON = Json::write(glz::obj{"version", STORE_VERSION, "scopes", m_scopes});
     if (!JSON)
         return std::unexpected("failed to serialize the store");
 

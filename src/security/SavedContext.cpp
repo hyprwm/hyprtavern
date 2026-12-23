@@ -1,9 +1,8 @@
 #include "SavedContext.hpp"
 
+#include <common/Json.hpp>
 #include <common/Memory.hpp>
 #include <common/PermissionName.hpp>
-
-#include <glaze/glaze.hpp>
 
 #include <format>
 #include <unordered_set>
@@ -54,7 +53,7 @@ std::string Security::serializeSavedContext(const SSavedContext& context) {
         .grants             = context.grants,
     };
 
-    return glz::write_json(RECORD).value_or("");
+    return Json::write(RECORD).value_or("");
 }
 
 std::optional<SSavedContext> Security::parseSavedContext(std::string_view data) {

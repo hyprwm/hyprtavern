@@ -31,6 +31,18 @@ TEST(SavedContext, RoundTrips) {
     EXPECT_EQ(PARSED->grants, CONTEXT.grants);
 }
 
+TEST(SavedContext, RoundTripsControlCharacters) {
+    auto context         = CONTEXT;
+    context.display.name = "Example\x01\x1f";
+    context.owner        = {.kind = eIdentityKind::HOST_EXECUTABLE, .id = "/opt/example\x02/bin", .stable = true};
+
+    const auto PARSED = parseSavedContext(serializeSavedContext(context));
+
+    ASSERT_TRUE(PARSED);
+    EXPECT_EQ(PARSED->owner, context.owner);
+    EXPECT_EQ(PARSED->display, context.display);
+}
+
 TEST(SavedContext, RejectsMalformedRecords) {
     EXPECT_FALSE(parseSavedContext(""));
     EXPECT_FALSE(parseSavedContext("{\"version\":2,\"ownerKind\":2,\"ownerId\":\"org.example.App\",\"displayName\":\"\",\"displayDescription\":\"\",\"grants\":[]}"));
