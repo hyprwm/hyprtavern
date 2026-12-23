@@ -12,11 +12,12 @@
 #include <vector>
 
 namespace Hyprtavern {
-    // values match bus_object_expose_errors in hp_hyprtavern_core_v1
+    // values match bus_object_expose_errors in hp_hyprtavern_core_v1, except UNKNOWN for reasons this library doesn't know yet
     enum class eExposeError : uint8_t {
         ALREADY_EXPOSED       = 0,
         UNAUTHORIZED_PROVIDER = 1,
         INVALID_REGISTRATION  = 2,
+        UNKNOWN               = 255,
     };
 
     struct SExposeOptions {

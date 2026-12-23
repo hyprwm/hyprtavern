@@ -17,7 +17,7 @@ CBusObject::CBusObject(SP<CTavern> tavern, SP<CCHpHyprtavernBusObjectV1Object> o
     m_object->setFailed([this] { m_failed = true; });
 
     m_object->setExposeProtocolError([this](uint32_t reason, const char* name) {
-        const auto ERROR = reason > sc<uint32_t>(eExposeError::INVALID_REGISTRATION) ? eExposeError::INVALID_REGISTRATION : sc<eExposeError>(reason);
+        const auto ERROR = reason > sc<uint32_t>(eExposeError::INVALID_REGISTRATION) ? eExposeError::UNKNOWN : sc<eExposeError>(reason);
         m_events.exposeFailed.emit(name, ERROR);
     });
 
