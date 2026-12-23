@@ -47,37 +47,27 @@ TEST(PrincipalTokens, ExpiresTokens) {
     EXPECT_FALSE(tokens.redeem(TOKEN, RECIPIENT, NOW + PRINCIPAL_TOKEN_TTL));
 }
 
-TEST(PrincipalTokens, BoundsOutstandingTokens) {
-    CPrincipalTokens tokens;
-    const auto       NOW = CPrincipalTokens::Clock::now();
-
-    // spread over sources, so only the total bound applies
-    for (size_t i = 0; i < MAX_PRINCIPAL_TOKENS; ++i) {
-        ASSERT_FALSE(tokens.issue(SNAPSHOT, SOURCE + i / MAX_PRINCIPAL_TOKENS_PER_SOURCE, RECIPIENT, NOW).empty());
-    }
-
-    EXPECT_TRUE(tokens.issue(SNAPSHOT, 0, RECIPIENT, NOW).empty());
-    EXPECT_FALSE(tokens.issue(SNAPSHOT, 0, RECIPIENT, NOW + PRINCIPAL_TOKEN_TTL).empty());
-}
-
 TEST(PrincipalTokens, BoundsOutstandingTokensPerSource) {
     CPrincipalTokens tokens;
+    const auto       NOW = CPrincipalTokens::Clock::now();
     std::string      first;
 
     for (size_t i = 0; i < MAX_PRINCIPAL_TOKENS_PER_SOURCE; ++i) {
-        const auto TOKEN = tokens.issue(SNAPSHOT, SOURCE, RECIPIENT);
+        const auto TOKEN = tokens.issue(SNAPSHOT, SOURCE, RECIPIENT, NOW);
         ASSERT_FALSE(TOKEN.empty());
 
         if (first.empty())
             first = TOKEN;
     }
 
-    EXPECT_TRUE(tokens.issue(SNAPSHOT, SOURCE, RECIPIENT).empty());
-    EXPECT_FALSE(tokens.issue(SNAPSHOT, OTHER, RECIPIENT).empty());
+    EXPECT_TRUE(tokens.issue(SNAPSHOT, SOURCE, RECIPIENT, NOW).empty());
+    EXPECT_FALSE(tokens.issue(SNAPSHOT, OTHER, RECIPIENT, NOW).empty());
 
-    // redeeming frees a slot
-    ASSERT_TRUE(tokens.redeem(first, RECIPIENT));
-    EXPECT_FALSE(tokens.issue(SNAPSHOT, SOURCE, RECIPIENT).empty());
+    // redeeming frees a slot, and so does expiry
+    ASSERT_TRUE(tokens.redeem(first, RECIPIENT, NOW));
+    EXPECT_FALSE(tokens.issue(SNAPSHOT, SOURCE, RECIPIENT, NOW).empty());
+    EXPECT_TRUE(tokens.issue(SNAPSHOT, SOURCE, RECIPIENT, NOW).empty());
+    EXPECT_FALSE(tokens.issue(SNAPSHOT, SOURCE, RECIPIENT, NOW + PRINCIPAL_TOKEN_TTL).empty());
 }
 
 TEST(Token, GeneratesDistinctWellFormedTokens) {
