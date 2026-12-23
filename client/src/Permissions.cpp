@@ -47,7 +47,7 @@ void CPermissions::ensureContext() {
 
     m_context = makeShared<CCHpHyprtavernPermissionContextV1Object>(m_manager->sendCreatePermissionContext());
 
-    m_context->setUnavailable([this] { onUnavailable(); });
+    m_context->setUnavailable([this] { fail(); });
     m_context->setPermissionResult([this](const char* permission, uint32_t result, uint32_t mode) { onResult(permission, result, mode); });
 
     if (!m_appName.empty() || !m_appDescription.empty())
@@ -104,10 +104,10 @@ void CPermissions::onResult(const std::string& permission, uint32_t result, uint
     }
 }
 
-void CPermissions::onUnavailable() {
+void CPermissions::fail() {
     m_unavailable = true;
 
-    // the context is inert, pending requests get no results anymore
+    // pending requests get no results anymore
     for (const auto& [permission, waiting] : std::exchange(m_pending, {})) {
         for (const auto batch : waiting) {
             batch->settle(permission, {.result = ePermissionResult::FAILED});

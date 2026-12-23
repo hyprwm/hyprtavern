@@ -127,8 +127,35 @@ int CTavern::fd() {
 
 bool CTavern::dispatch() {
     const bool OK = m_socket->dispatchEvents(false);
+
+    if (!OK)
+        failPending();
+
     sweep();
     return OK;
+}
+
+void CTavern::failPending() {
+    // nothing sent to a gone tavern will ever complete. Callbacks may make new requests, which fail on the next dispatch, so these loops never hold iterators
+    for (size_t i = 0; i < m_finds.size(); ++i) {
+        m_finds[i]->fail(eError::DISCONNECTED);
+    }
+
+    for (size_t i = 0; i < m_handles.size(); ++i) {
+        m_handles[i]->fail(eError::DISCONNECTED);
+    }
+
+    for (size_t i = 0; i < m_redemptions.size(); ++i) {
+        m_redemptions[i]->fail();
+    }
+
+    for (auto& done : std::exchange(m_environmentResults, {})) {
+        done(std::unexpected(eError::DISCONNECTED));
+    }
+
+    // not yet while starting up
+    if (m_permissions)
+        m_permissions->fail();
 }
 
 void CTavern::sweep() {
@@ -170,7 +197,18 @@ std::expected<PermissionResults, eError> CTavern::requestPermissionsSync(const s
 }
 
 void CTavern::SFind::finish() {
+    if (done)
+        return;
+
     callback(std::move(results));
+    done = true;
+}
+
+void CTavern::SFind::fail(eError error) {
+    if (done)
+        return;
+
+    callback(std::unexpected(error));
     done = true;
 }
 
@@ -211,10 +249,12 @@ void CTavern::onResults(SFind* request, const std::vector<uint32_t>& ids) {
     }
 
     for (const auto ID : ids) {
-        m_handles.emplace_back(makeUnique<CObjectHandle>(m_manager, ID, [request](CObjectHandle& handle, bool found) {
+        m_handles.emplace_back(makeUnique<CObjectHandle>(m_manager, ID, [request](CObjectHandle& handle, std::expected<void, eError> found) {
             // gone or hidden since the query, so not a match anymore
             if (found)
                 request->results.emplace_back(handle.m_info);
+            else if (found.error() != eError::NOT_FOUND)
+                request->fail(found.error());
 
             if (--request->pending == 0)
                 request->finish();
@@ -249,9 +289,9 @@ void CTavern::connect(uint32_t objectID, const ClientImplementations& implementa
         return;
     }
 
-    m_handles.emplace_back(makeUnique<CObjectHandle>(m_manager, objectID, [protocols, implementations, done = std::move(done)](CObjectHandle& handle, bool found) mutable {
+    m_handles.emplace_back(makeUnique<CObjectHandle>(m_manager, objectID, [protocols, implementations, done = std::move(done)](CObjectHandle& handle, auto found) mutable {
         if (!found) {
-            done(std::unexpected(eError::NOT_FOUND));
+            done(std::unexpected(found.error()));
             return;
         }
 

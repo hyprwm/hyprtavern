@@ -18,6 +18,9 @@ namespace Hyprtavern {
 
         CPrincipalRedemption(const SP<CCHpHyprtavernCoreManagerV1Object>& manager, const std::string& token, DoneFn&& done);
 
+        // completes a pending redemption as failed, e.g. once the tavern is gone
+        void fail();
+
         // whether the principal is inert, and its callback has returned
         bool done() const;
 

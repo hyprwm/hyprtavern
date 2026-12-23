@@ -92,7 +92,7 @@ namespace Hyprtavern {
         // connects, and waits until the tavern is ready to serve
         static std::expected<Hyprutils::Memory::CSharedPointer<ITavern>, eError> open(const STavernOptions& options = {}, std::chrono::milliseconds timeout = DEFAULT_TIMEOUT);
 
-        // poll fd(), and call dispatch() when it's readable. Returns false once the tavern is gone.
+        // poll fd(), and call dispatch() when it's readable. Returns false once the tavern is gone, after failing everything pending with DISCONNECTED.
         virtual int  fd()       = 0;
         virtual bool dispatch() = 0;
 

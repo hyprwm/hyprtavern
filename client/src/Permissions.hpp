@@ -19,6 +19,9 @@ namespace Hyprtavern {
         void request(const std::vector<std::string>& permissions, ePermissionMode mode, PermissionCallback&& done);
         void sweep();
 
+        // fails every pending and future request, once the context is inert or the tavern gone
+        void fail();
+
       private:
         // one request, waiting for the results of all its permissions
         struct SBatch {
@@ -33,7 +36,6 @@ namespace Hyprtavern {
 
         void                                                  ensureContext();
         void                                                  onResult(const std::string& permission, uint32_t result, uint32_t mode);
-        void                                                  onUnavailable();
 
         SP<CCHpHyprtavernCoreManagerV1Object>                 m_manager;
         SP<CCHpHyprtavernPermissionContextV1Object>           m_context;

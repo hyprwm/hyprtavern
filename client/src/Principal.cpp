@@ -46,6 +46,11 @@ CPrincipalRedemption::CPrincipalRedemption(const SP<CCHpHyprtavernCoreManagerV1O
     m_principal->setFailed([this] { finish(false); });
 }
 
+void CPrincipalRedemption::fail() {
+    if (!m_finished)
+        finish(false);
+}
+
 bool CPrincipalRedemption::done() const {
     return m_finished;
 }

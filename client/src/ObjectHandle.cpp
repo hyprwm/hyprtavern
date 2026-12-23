@@ -40,8 +40,8 @@ CObjectHandle::CObjectHandle(const SP<CCHpHyprtavernCoreManagerV1Object>& manage
 
     m_handle->setProviderIdentity([this](const char* id, uint32_t kind, uint32_t stable) { m_info.provider = identityFromWire(id, kind, stable); });
 
-    m_handle->setFailed([this] { handleSnapshot(false); });
-    m_handle->setDone([this] { handleSnapshot(true); });
+    m_handle->setFailed([this] { handleSnapshot(std::unexpected(eError::NOT_FOUND)); });
+    m_handle->setDone([this] { handleSnapshot({}); });
 
     m_handle->setSocket([this](int fd) { handleConnection(CFileDescriptor{fd}); });
     m_handle->setSocketFailed([this](uint32_t error) { handleConnection(std::unexpected(errorFromWire(error))); });
@@ -52,11 +52,21 @@ void CObjectHandle::connect(const std::vector<std::string>& protocols, Connected
     m_handle->sendConnect(Wire::toCStrings(protocols));
 }
 
+void CObjectHandle::fail(eError error) {
+    if (m_done)
+        return;
+
+    if (m_onConnected)
+        handleConnection(std::unexpected(error));
+    else
+        handleSnapshot(std::unexpected(error));
+}
+
 bool CObjectHandle::done() const {
     return m_done;
 }
 
-void CObjectHandle::handleSnapshot(bool found) {
+void CObjectHandle::handleSnapshot(std::expected<void, eError> found) {
     m_onSnapshot(*this, found);
 
     // a connection attempt keeps the handle until it's settled

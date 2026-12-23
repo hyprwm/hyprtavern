@@ -70,6 +70,7 @@ namespace Hyprtavern {
             bool                               done = false;
 
             void                               finish();
+            void                               fail(eError error);
         };
 
         // runs an async request until it calls back, or the deadline passes
@@ -79,6 +80,7 @@ namespace Hyprtavern {
         void                                             bindManager(SP<Hyprwire::IObject> object);
         void                                             onResults(SFind* request, const std::vector<uint32_t>& ids);
         void                                             sweep();
+        void                                             failPending();
 
         bool                                             m_ready = false;
         std::vector<UP<SFind>>                           m_finds;

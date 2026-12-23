@@ -17,7 +17,8 @@ namespace Hyprtavern {
     // a bus object handle: one snapshot of the object, then at most one connection attempt
     class CObjectHandle {
       public:
-        using SnapshotFn  = std::function<void(CObjectHandle& handle, bool found)>;
+        // NOT_FOUND for missing or invisible objects
+        using SnapshotFn  = std::function<void(CObjectHandle& handle, std::expected<void, eError> found)>;
         using ConnectedFn = std::function<void(std::expected<Hyprutils::OS::CFileDescriptor, eError>)>;
 
         CObjectHandle(const SP<CCHpHyprtavernCoreManagerV1Object>& manager, uint32_t id, SnapshotFn&& onSnapshot);
@@ -25,13 +26,16 @@ namespace Hyprtavern {
         // only from within onSnapshot, once the object was found
         void connect(const std::vector<std::string>& protocols, ConnectedFn&& onConnected);
 
+        // completes whatever is pending with error, e.g. once the tavern is gone
+        void fail(eError error);
+
         // whether the handle is inert, and its callbacks have returned
         bool        done() const;
 
         SObjectInfo m_info;
 
       private:
-        void                                      handleSnapshot(bool found);
+        void                                      handleSnapshot(std::expected<void, eError> found);
         void                                      handleConnection(std::expected<Hyprutils::OS::CFileDescriptor, eError> fd);
         void                                      retire();
 
