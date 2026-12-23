@@ -61,13 +61,21 @@ std::optional<std::pair<std::string, std::string>> Bus::parseQueryProperty(std::
     return std::pair{std::string{property.substr(0, EQUALS)}, std::string{property.substr(EQUALS + 1)}};
 }
 
+CRegistry::CRegistry(uint32_t firstID) : m_nextID(firstID) {
+    ;
+}
+
 std::expected<uint32_t, eRegistryError> CRegistry::add(uint64_t owner, Security::SAppIdentity provider, std::string name, std::vector<std::string> requirements) {
-    // ids identify a single registration, and are never reused
-    if (m_objects.size() >= MAX_OBJECTS || m_nextID == 0)
+    if (m_objects.size() >= MAX_OBJECTS)
         return std::unexpected(eRegistryError::BUS_FULL);
 
     if (const auto OWNED = m_owned.find(owner); OWNED != m_owned.end() && OWNED->second >= MAX_OBJECTS_PER_OWNER)
         return std::unexpected(eRegistryError::LIMIT_REACHED);
+
+    // ids identify a single registration, and are only reused once they wrap around. There are at most MAX_OBJECTS live ones to skip.
+    while (m_nextID == 0 || m_objects.contains(m_nextID)) {
+        ++m_nextID;
+    }
 
     const auto ID = m_nextID++;
     ++m_owned[owner];
@@ -79,6 +87,7 @@ std::expected<uint32_t, eRegistryError> CRegistry::add(uint64_t owner, Security:
                           .provider     = std::move(provider),
                           .name         = std::move(name),
                           .requirements = std::move(requirements),
+                          .instance     = m_nextInstance++,
                       });
 
     return ID;

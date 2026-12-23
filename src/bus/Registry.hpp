@@ -67,6 +67,9 @@ namespace Bus {
         std::map<std::string, std::string>            properties;
 
         const SProtocol*                              protocol(std::string_view name) const;
+
+        // ids wrap around, instances never do. Tells a registration apart from a later one with the same id.
+        uint64_t instance = 0;
     };
 
     struct SQuery {
@@ -82,6 +85,8 @@ namespace Bus {
     // all live bus objects. Objects are owned by client connections, identified by an opaque owner id.
     class CRegistry {
       public:
+        CRegistry(uint32_t firstID = 1);
+
         std::expected<uint32_t, eRegistryError> add(uint64_t owner, Security::SAppIdentity provider, std::string name, std::vector<std::string> requirements);
         void                                    remove(uint32_t id);
         const SObject*                          get(uint32_t id) const;
@@ -100,7 +105,8 @@ namespace Bus {
 
       private:
         std::map<uint32_t, SObject> m_objects;
-        uint32_t                    m_nextID = 1;
+        uint32_t                    m_nextID       = 0;
+        uint64_t                    m_nextInstance = 1;
 
         // the objects exposing each protocol, and whether they do so exclusively
         std::map<std::string, std::map<uint32_t, bool>, std::less<>> m_providers;

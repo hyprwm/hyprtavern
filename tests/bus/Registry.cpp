@@ -5,6 +5,7 @@
 #include <gtest/gtest.h>
 
 #include <format>
+#include <limits>
 
 using namespace Bus;
 
@@ -33,6 +34,15 @@ TEST(Registry, NeverReusesIDs) {
     EXPECT_NE(FIRST, SECOND);
     EXPECT_EQ(registry.get(FIRST), nullptr);
     EXPECT_NE(registry.get(SECOND), nullptr);
+}
+
+TEST(Registry, WrapsIDsAroundPastZero) {
+    CRegistry  registry{std::numeric_limits<uint32_t>::max()};
+
+    const auto LAST = addObject(registry), WRAPPED = addObject(registry);
+
+    EXPECT_EQ(LAST, std::numeric_limits<uint32_t>::max());
+    EXPECT_EQ(WRAPPED, 1);
 }
 
 TEST(Registry, BoundsLiveObjects) {

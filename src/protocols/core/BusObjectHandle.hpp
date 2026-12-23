@@ -28,4 +28,7 @@ class CBusObjectHandleResource {
     WP<Core::CClient>                        m_client;
     uint32_t                                 m_id    = 0;
     eState                                   m_state = eState::INERT;
+
+    // the registration this handle is bound to, so it never retargets to a later one with the same id
+    uint64_t m_instance = 0;
 };

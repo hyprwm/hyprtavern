@@ -31,6 +31,8 @@ CBusObjectHandleResource::CBusObjectHandleResource(SP<CHpHyprtavernBusObjectHand
         return;
     }
 
+    m_instance = OBJECT->instance;
+
     m_resource->sendName(OBJECT->name.c_str());
     m_resource->sendRequiredPermissions(Wire::toCStrings(OBJECT->requirements));
 
@@ -80,7 +82,7 @@ std::optional<hpHyprtavernCoreV1BusObjectConnectionError> CBusObjectHandleResour
     const auto PROVIDER = PROTO::core->busObject(m_id);
     const auto CLIENT   = m_client.lock();
 
-    if (!OBJECT || !PROVIDER || !CLIENT)
+    if (!OBJECT || OBJECT->instance != m_instance || !PROVIDER || !CLIENT)
         return HP_HYPRTAVERN_CORE_V1_BUS_OBJECT_CONNECTION_ERROR_UNKNOWN_ERROR;
 
     if (!std::ranges::all_of(protocols, [&OBJECT](const auto& name) { return OBJECT->protocol(name); }))
