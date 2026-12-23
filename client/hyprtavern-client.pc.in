@@ -6,6 +6,6 @@ Name: hyprtavern-client
 URL: https://github.com/hyprwm/hyprtavern
 Description: A client library for the hyprtavern session bus
 Version: @HYPRTAVERN_VERSION@
-Requires: hyprutils hyprwire
+Requires: hyprutils >= @HYPRUTILS_MIN_VERSION@, hyprwire >= @HYPRWIRE_MIN_VERSION@
 Cflags: -I${includedir}
 Libs: -L${libdir} -lhyprtavern-client

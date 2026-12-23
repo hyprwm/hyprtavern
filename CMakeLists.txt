@@ -13,13 +13,17 @@ project(
 include(CTest)
 include(GNUInstallDirs)
 
+# also required by hyprtavern-client.pc
+set(HYPRUTILS_MIN_VERSION 0.10.4)
+set(HYPRWIRE_MIN_VERSION 0.3.1)
+
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(
   deps
   REQUIRED
   IMPORTED_TARGET
-  hyprutils>=0.10.4
-  hyprwire>=0.3.1
+  hyprutils>=${HYPRUTILS_MIN_VERSION}
+  hyprwire>=${HYPRWIRE_MIN_VERSION}
   hyprwire-protocols
 )
 

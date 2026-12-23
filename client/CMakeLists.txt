@@ -7,11 +7,14 @@ target_include_directories(
   PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_link_libraries(hyprtavern-client PUBLIC PkgConfig::deps PRIVATE hyprtavern_common)
 
+# bump on every ABI break of the public API. Its hyprutils and hyprwire types are part of it.
+set(HYPRTAVERN_CLIENT_SOVERSION 0)
+
 # only the public API is exported, so the bindings we generate never clash with an app's own
 set_target_properties(
   hyprtavern-client
   PROPERTIES VERSION ${HYPRTAVERN_VERSION}
-             SOVERSION 0
+             SOVERSION ${HYPRTAVERN_CLIENT_SOVERSION}
              CXX_VISIBILITY_PRESET hidden
              VISIBILITY_INLINES_HIDDEN ON)
 
