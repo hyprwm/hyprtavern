@@ -16,15 +16,15 @@ class CKvManagerResource {
     ~CKvManagerResource();
 
   private:
-    void onSetValue(const char* key, const char* value, uint32_t type);
-    void onGetValue(const char* key, uint32_t type);
+    void onSetValue(const char* key, const char* value, hpHyprtavernKvStoreV1ValueType type);
+    void onGetValue(const char* key, hpHyprtavernKvStoreV1ValueType type);
 
     // the store scope for a value type, or why the connection may not use it
-    std::expected<std::string, uint32_t>    scopeFor(uint32_t type) const;
-    bool                                    validateRequest(const char* key, uint32_t type);
+    std::expected<std::string, hpHyprtavernKvStoreV1ValueObtainingError> scopeFor(hpHyprtavernKvStoreV1ValueType type) const;
+    bool                                                                 validateRequest(const char* key, hpHyprtavernKvStoreV1ValueType type);
 
-    SP<CHpHyprtavernKvStoreManagerV1Object> m_resource;
-    SAccess                                 m_access;
+    SP<CHpHyprtavernKvStoreManagerV1Object>                              m_resource;
+    SAccess                                                              m_access;
 };
 
 class CKvProtocol {

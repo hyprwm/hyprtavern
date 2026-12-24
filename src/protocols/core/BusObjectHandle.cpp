@@ -47,7 +47,7 @@ CBusObjectHandleResource::CBusObjectHandleResource(SP<CHpHyprtavernBusObjectHand
     }
 
     m_resource->sendProperties(Wire::toCStrings(properties));
-    m_resource->sendProviderIdentity(OBJECT->provider.id.c_str(), sc<uint32_t>(OBJECT->provider.kind), OBJECT->provider.stable);
+    m_resource->sendProviderIdentity(OBJECT->provider.id.c_str(), sc<hpHyprtavernCoreV1ApplicationIdentityKind>(OBJECT->provider.kind), OBJECT->provider.stable);
     m_resource->sendDone();
 
     m_state = eState::READY;

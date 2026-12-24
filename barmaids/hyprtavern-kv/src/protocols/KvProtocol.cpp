@@ -21,7 +21,7 @@ CKvManagerResource::~CKvManagerResource() {
     m_resource->setOnDestroy({});
 }
 
-std::expected<std::string, uint32_t> CKvManagerResource::scopeFor(uint32_t type) const {
+std::expected<std::string, hpHyprtavernKvStoreV1ValueObtainingError> CKvManagerResource::scopeFor(hpHyprtavernKvStoreV1ValueType type) const {
     switch (type) {
         case HP_HYPRTAVERN_KV_STORE_V1_VALUE_TYPE_APP_VALUE:
             if (m_access.appScope.empty())
@@ -38,7 +38,7 @@ std::expected<std::string, uint32_t> CKvManagerResource::scopeFor(uint32_t type)
     }
 }
 
-bool CKvManagerResource::validateRequest(const char* key, uint32_t type) {
+bool CKvManagerResource::validateRequest(const char* key, hpHyprtavernKvStoreV1ValueType type) {
     if (!Kv::isValidKey(key)) {
         m_resource->error(HP_HYPRTAVERN_KV_STORE_V1_PROTOCOL_ERRORS_INVALID_KEY_NAME, "invalid key name");
         return false;
@@ -52,7 +52,7 @@ bool CKvManagerResource::validateRequest(const char* key, uint32_t type) {
     return true;
 }
 
-void CKvManagerResource::onSetValue(const char* key, const char* value, uint32_t type) {
+void CKvManagerResource::onSetValue(const char* key, const char* value, hpHyprtavernKvStoreV1ValueType type) {
     if (!validateRequest(key, type))
         return;
 
@@ -84,7 +84,7 @@ void CKvManagerResource::onSetValue(const char* key, const char* value, uint32_t
     m_resource->sendValueStored(key, type);
 }
 
-void CKvManagerResource::onGetValue(const char* key, uint32_t type) {
+void CKvManagerResource::onGetValue(const char* key, hpHyprtavernKvStoreV1ValueType type) {
     if (!validateRequest(key, type))
         return;
 

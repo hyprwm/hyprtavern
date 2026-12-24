@@ -51,7 +51,7 @@ class CPermissionContextResource {
     void onPromptResult(const std::string& permission, Barmaids::CPermissionBarmaid::eResult result);
     void grantForSession(const std::string& permission);
     void persistGrant(const std::string& permission);
-    void finish(const std::string& permission, uint32_t result, Security::eGrantLifetime lifetime = Security::eGrantLifetime::SESSION);
+    void finish(const std::string& permission, hpHyprtavernCoreV1SecurityPermissionResult result, Security::eGrantLifetime lifetime = Security::eGrantLifetime::SESSION);
 
     // writes the application's saved context, with an extra permanent grant if given. stored is only true if that grant made it in.
     void                                       save(std::optional<std::string> extraGrant, std::function<void(bool stored)>&& done);

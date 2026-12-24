@@ -315,7 +315,7 @@ void CPermissionContextResource::persistGrant(const std::string& permission) {
     });
 }
 
-void CPermissionContextResource::finish(const std::string& permission, uint32_t result, eGrantLifetime lifetime) {
+void CPermissionContextResource::finish(const std::string& permission, hpHyprtavernCoreV1SecurityPermissionResult result, eGrantLifetime lifetime) {
     m_context->endRequest(permission);
 
     const auto MODE = lifetime == eGrantLifetime::PERMANENT ? HP_HYPRTAVERN_CORE_V1_SECURITY_PERMISSION_MODE_PERMANENT : HP_HYPRTAVERN_CORE_V1_SECURITY_PERMISSION_MODE_SESSION;

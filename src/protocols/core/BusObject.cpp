@@ -5,7 +5,7 @@
 #include <common/Wire.hpp>
 
 namespace {
-    uint32_t toWire(Bus::eRegistryError error) {
+    hpHyprtavernCoreV1BusObjectExposeErrors toWire(Bus::eRegistryError error) {
         switch (error) {
             case Bus::eRegistryError::ALREADY_EXPOSED: return HP_HYPRTAVERN_CORE_V1_BUS_OBJECT_EXPOSE_ERRORS_ALREADY_EXPOSED;
             case Bus::eRegistryError::UNAUTHORIZED_PROVIDER: return HP_HYPRTAVERN_CORE_V1_BUS_OBJECT_EXPOSE_ERRORS_UNAUTHORIZED_PROVIDER;

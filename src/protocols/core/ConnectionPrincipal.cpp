@@ -48,9 +48,9 @@ void CConnectionPrincipalResource::onRequery() {
 void CConnectionPrincipalResource::sendSnapshot(const Bus::SPrincipalSnapshot& snapshot) {
     const auto& PRINCIPAL = snapshot.principal;
 
-    m_resource->sendAuthority(sc<uint32_t>(PRINCIPAL.authority), sc<uint32_t>(snapshot.policy));
+    m_resource->sendAuthority(sc<hpHyprtavernCoreV1PrincipalAuthority>(PRINCIPAL.authority), sc<hpHyprtavernCoreV1PermissionPolicy>(snapshot.policy));
     m_resource->sendProcessIdentity(PRINCIPAL.pid < 0 ? 0 : PRINCIPAL.pid);
-    m_resource->sendApplicationIdentity(PRINCIPAL.identity.id.c_str(), sc<uint32_t>(PRINCIPAL.identity.kind), PRINCIPAL.identity.stable);
+    m_resource->sendApplicationIdentity(PRINCIPAL.identity.id.c_str(), sc<hpHyprtavernCoreV1ApplicationIdentityKind>(PRINCIPAL.identity.kind), PRINCIPAL.identity.stable);
     m_resource->sendDisplayIdentity(snapshot.display.name.c_str(), snapshot.display.description.c_str());
     m_resource->sendExplicitPermissionGrants(Wire::toCStrings(snapshot.grants));
     m_resource->sendDone();
